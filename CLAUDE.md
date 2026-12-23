@@ -1,0 +1,13 @@
+# lock-file-guard — notes for contributors and coding agents
+
+- Rust CLI. Before a PR: `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
+  Do not silence lints with `#[allow(...)]`; fix the code.
+- The tool must never execute code from, or make network requests based on, the files it reads.
+- Model: every parser in `src/formats/` produces `model::Package`; rules in `src/checks.rs` only see that model.
+  Rule IDs (`LFG001`…) are stable public identifiers: never renumber or reuse one.
+- A new format or rule needs fixtures under `tests/fixtures/` with both clean and problem entries, and a
+  test in `tests/fixtures.rs` that asserts the exact set of findings.
+- `tests/fixtures/**` lockfiles are test inputs, not real projects: Dependabot does not update them.
+- Releases: push a `v*` tag; `.github/workflows/release.yml` builds and attaches the binaries.
+  The crate is not published to crates.io.
+- Public repository: commit messages and PR descriptions carry no AI attribution lines.
