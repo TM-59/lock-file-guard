@@ -28,15 +28,19 @@ It never executes code from, or makes network requests based on, the files it re
 | Rust | `Cargo.lock` (versions 1–4) |
 | Python (uv) | `uv.lock` |
 | Julia | `Manifest.toml`, `JuliaManifest.toml`, `Manifest-v*.toml` (manifest format 1.0 and 2.0) |
+| Python (Poetry) | `poetry.lock` (lock format 1.x and 2.x) |
+| Yarn classic | `yarn.lock` (v1 format; Yarn 2+ "Berry" lockfiles are reported as unsupported) |
+| Elixir | `mix.lock` |
+| Ruby | `Gemfile.lock`, `gems.locked` |
 
-pnpm, Yarn, Poetry, Go, Mix and Bundler lockfiles are planned.
+pnpm and Go lockfiles are planned.
 
 ## How it differs from existing tools
 
 | Tool | What it does | Difference |
 |---|---|---|
 | osv-scanner, Dependabot alerts, Trivy, Grype | Match dependency versions against vulnerability databases | They answer "is this version known to be vulnerable?". lock-file-guard answers "is this entry from a trusted source, fetched securely and pinned?". Use both. |
-| [lockfile-lint](https://github.com/lirantal/lockfile-lint) | Allowed hosts, HTTPS, integrity for lockfiles | npm and Yarn only, no SARIF. lock-file-guard applies the same idea to Cargo, uv and Julia as well, with SARIF output. |
+| [lockfile-lint](https://github.com/lirantal/lockfile-lint) | Allowed hosts, HTTPS, integrity for lockfiles | npm and Yarn only, no SARIF. lock-file-guard applies the same idea to Cargo, uv, Poetry, Julia, Mix and Bundler as well, with SARIF output. |
 | [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) `sources` | Allowed registries and git sources | Rust only. |
 | [OpenSSF Scorecard](https://github.com/ossf/scorecard) Pinned-Dependencies | Pinning in workflows, Dockerfiles and scripts | Does not read lockfile entries. |
 | Package-manager settings (npm `allow-git`, pnpm `blockExoticSubdeps`, uv `require-build-hashes`, …) | Enforce rules at install time | Per tool and per machine; lock-file-guard checks the committed lockfile in review and CI, the same way for every ecosystem. |
@@ -79,7 +83,7 @@ cargo/bad/Cargo.lock:39: error[LFG004] shortgit@0.1.0 is pinned to "abc1234", no
 | `-o, --output <FILE>` | Write the report to a file instead of standard output. |
 | `--fail-on note\|warning\|error\|never` | Exit with status 1 when a finding at or above this level exists (default `warning`). |
 | `--allow-source <URL_PREFIX>` | Trust an additional source. Matching is a plain prefix comparison, so end host prefixes with `/`. |
-| `--no-default-sources` | Do not trust the public registries (registry.npmjs.org, registry.yarnpkg.com, crates.io, pypi.org / files.pythonhosted.org) by default. |
+| `--no-default-sources` | Do not trust the public registries (registry.npmjs.org, registry.yarnpkg.com, crates.io, pypi.org / files.pythonhosted.org, rubygems.org, repo.hex.pm) by default. |
 
 Exit status: `0` no finding at or above `--fail-on`, `1` findings, `2` usage or parse error.
 
@@ -101,6 +105,10 @@ when scanning a directory.
   artifacts to verify hashes.
 - A Julia registry package is recognised by its `git-tree-sha1`; the registry it came from is not
   recorded in the manifest, so `LFG001` cannot be applied to it.
+- Hex packages from a repository other than `hexpm` are reported as `hex+<repo>`; allow them with
+  `--allow-source hex+<repo>`.
+- `Gemfile.lock` records hashes only in a `CHECKSUMS` section (Bundler 2.6+, `bundle lock --add-checksums`).
+  Without that section integrity is not checked; with it, every gem from a `GEM` source must have a hash.
 - Rules about release age ("published too recently") need registry metadata and are not part of
   this offline version.
 
