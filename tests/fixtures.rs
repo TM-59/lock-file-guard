@@ -113,6 +113,28 @@ fn julia_v1_bad() {
 }
 
 #[test]
+fn poetry_bad() {
+    assert_eq!(
+        findings("poetry/bad/poetry.lock"),
+        expect(&[
+            ("LFG003", "nohash@1.0.0"),
+            ("LFG001", "gitpkg@0.3.0"),
+            ("LFG004", "gitpkg@0.3.0"),
+            ("LFG001", "private@2.0.0"),
+            ("LFG002", "private@2.0.0"),
+        ])
+    );
+}
+
+#[test]
+fn poetry_v1_reads_metadata_files_with_normalized_names() {
+    assert_eq!(
+        findings("poetry-v1/bad/poetry.lock"),
+        expect(&[("LFG003", "missing@1.0.0")])
+    );
+}
+
+#[test]
 fn clean_fixtures_have_no_findings() {
     for rel in [
         "npm/clean/package-lock.json",
@@ -121,6 +143,7 @@ fn clean_fixtures_have_no_findings() {
         "uv/clean/uv.lock",
         "julia/clean/Manifest.toml",
         "julia-v1/clean/Manifest.toml",
+        "poetry/clean/poetry.lock",
     ] {
         assert_eq!(findings(rel), Vec::new(), "{rel}");
     }
