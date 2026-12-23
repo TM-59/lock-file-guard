@@ -2,6 +2,7 @@
 //!
 //! The library never executes code from, or makes network requests based on, the files it reads.
 
+pub mod checks;
 pub mod formats;
 pub mod model;
 
