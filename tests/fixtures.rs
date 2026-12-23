@@ -156,6 +156,21 @@ fn yarn_berry_is_rejected_with_a_clear_error() {
 }
 
 #[test]
+fn mix_bad() {
+    assert_eq!(
+        findings("mix/bad/mix.lock"),
+        expect(&[
+            ("LFG003", "nohash@1.0.0"),
+            ("LFG001", "private@0.2.0"),
+            ("LFG001", "phoenix"),
+            ("LFG001", "shorty"),
+            ("LFG002", "shorty"),
+            ("LFG004", "shorty"),
+        ])
+    );
+}
+
+#[test]
 fn clean_fixtures_have_no_findings() {
     for rel in [
         "npm/clean/package-lock.json",
@@ -166,6 +181,7 @@ fn clean_fixtures_have_no_findings() {
         "julia-v1/clean/Manifest.toml",
         "poetry/clean/poetry.lock",
         "yarn/clean/yarn.lock",
+        "mix/clean/mix.lock",
     ] {
         assert_eq!(findings(rel), Vec::new(), "{rel}");
     }
@@ -192,6 +208,8 @@ fn parsed_counts_and_lines() {
     assert_eq!(yarn.packages.len(), 7);
     assert_eq!(yarn.packages[0].name, "@babel/code-frame");
     assert_eq!(yarn.packages[0].line, 5);
+    let mix = load(&fixture("mix/bad/mix.lock")).unwrap();
+    assert_eq!(mix.packages.len(), 6);
 }
 
 #[test]
