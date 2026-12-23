@@ -5,6 +5,7 @@
 pub mod checks;
 pub mod formats;
 pub mod model;
+pub mod report;
 
 use std::fs;
 use std::path::{Path, PathBuf};
