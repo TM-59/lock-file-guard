@@ -135,6 +135,27 @@ fn poetry_v1_reads_metadata_files_with_normalized_names() {
 }
 
 #[test]
+fn yarn_bad() {
+    assert_eq!(
+        findings("yarn/bad/yarn.lock"),
+        expect(&[
+            ("LFG003", "nohash@2.0.0"),
+            ("LFG001", "gitdep@1.0.0"),
+            ("LFG004", "gitdep@1.0.0"),
+            ("LFG001", "pinned@1.0.0"),
+            ("LFG001", "plain@1.0.0"),
+            ("LFG002", "plain@1.0.0"),
+        ])
+    );
+}
+
+#[test]
+fn yarn_berry_is_rejected_with_a_clear_error() {
+    let err = load(&fixture("yarn-berry/yarn.lock")).unwrap_err();
+    assert!(err.contains("Berry"), "{err}");
+}
+
+#[test]
 fn clean_fixtures_have_no_findings() {
     for rel in [
         "npm/clean/package-lock.json",
@@ -144,6 +165,7 @@ fn clean_fixtures_have_no_findings() {
         "julia/clean/Manifest.toml",
         "julia-v1/clean/Manifest.toml",
         "poetry/clean/poetry.lock",
+        "yarn/clean/yarn.lock",
     ] {
         assert_eq!(findings(rel), Vec::new(), "{rel}");
     }
@@ -166,6 +188,10 @@ fn parsed_counts_and_lines() {
     assert_eq!(cargo.packages.len(), 7);
     let julia = load(&fixture("julia/bad/Manifest.toml")).unwrap();
     assert_eq!(julia.packages.len(), 5);
+    let yarn = load(&fixture("yarn/bad/yarn.lock")).unwrap();
+    assert_eq!(yarn.packages.len(), 7);
+    assert_eq!(yarn.packages[0].name, "@babel/code-frame");
+    assert_eq!(yarn.packages[0].line, 5);
 }
 
 #[test]
