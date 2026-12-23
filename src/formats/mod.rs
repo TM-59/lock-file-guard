@@ -7,6 +7,7 @@ use crate::model::Lockfile;
 pub mod cargo;
 pub mod julia;
 pub mod npm;
+pub mod poetry;
 pub mod uv;
 
 /// A lockfile format this tool understands.
@@ -16,6 +17,7 @@ pub enum Format {
     Cargo,
     Uv,
     Julia,
+    Poetry,
 }
 
 impl Format {
@@ -27,6 +29,7 @@ impl Format {
             "Cargo.lock" => Some(Format::Cargo),
             "uv.lock" => Some(Format::Uv),
             "Manifest.toml" | "JuliaManifest.toml" => Some(Format::Julia),
+            "poetry.lock" => Some(Format::Poetry),
             _ if (name.starts_with("Manifest-v") || name.starts_with("JuliaManifest-v"))
                 && name.ends_with(".toml") =>
             {
@@ -43,6 +46,7 @@ impl Format {
             Format::Cargo => cargo::parse(text)?,
             Format::Uv => uv::parse(text)?,
             Format::Julia => julia::parse(text)?,
+            Format::Poetry => poetry::parse(text)?,
         };
         Ok(Lockfile {
             path: path.to_path_buf(),
@@ -57,6 +61,7 @@ impl Format {
             Format::Cargo => "cargo",
             Format::Uv => "pypi",
             Format::Julia => "julia",
+            Format::Poetry => "pypi",
         }
     }
 }
@@ -85,6 +90,10 @@ mod tests {
         assert_eq!(
             Format::detect(Path::new("Manifest-v1.11.toml")),
             Some(Format::Julia)
+        );
+        assert_eq!(
+            Format::detect(Path::new("poetry.lock")),
+            Some(Format::Poetry)
         );
         assert_eq!(Format::detect(Path::new("Cargo.toml")), None);
     }
