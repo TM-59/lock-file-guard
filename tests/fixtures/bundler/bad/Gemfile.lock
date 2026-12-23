@@ -1,0 +1,49 @@
+GIT
+  remote: https://github.com/acme/widget.git
+  revision: 0123456789abcdef0123456789abcdef01234567
+  branch: main
+  specs:
+    widget (0.5.0)
+      rake (>= 12)
+
+GIT
+  remote: https://github.com/acme/short.git
+  revision: abc1234
+  specs:
+    short (0.1.0)
+
+GEM
+  remote: https://rubygems.org/
+  specs:
+    nokogiri (1.16.0-x86_64-linux)
+      racc (~> 1.4)
+    racc (1.7.3)
+    rake (13.2.1)
+
+GEM
+  remote: http://gems.internal.example/
+  specs:
+    internal (2.0.0)
+
+PATH
+  remote: .
+  specs:
+    myapp (0.1.0)
+
+PLATFORMS
+  x86_64-linux
+
+DEPENDENCIES
+  myapp!
+  nokogiri
+  short!
+  widget!
+
+CHECKSUMS
+  internal (2.0.0) sha256=3333333333333333333333333333333333333333333333333333333333333333
+  nokogiri (1.16.0-x86_64-linux) sha256=4444444444444444444444444444444444444444444444444444444444444444
+  racc (1.7.3)
+  rake (13.2.1) sha256=5555555555555555555555555555555555555555555555555555555555555555
+
+BUNDLED WITH
+   2.6.2

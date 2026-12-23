@@ -171,6 +171,28 @@ fn mix_bad() {
 }
 
 #[test]
+fn bundler_bad() {
+    assert_eq!(
+        findings("bundler/bad/Gemfile.lock"),
+        expect(&[
+            ("LFG001", "widget@0.5.0"),
+            ("LFG001", "short@0.1.0"),
+            ("LFG004", "short@0.1.0"),
+            ("LFG003", "racc@1.7.3"),
+            ("LFG001", "internal@2.0.0"),
+            ("LFG002", "internal@2.0.0"),
+        ])
+    );
+}
+
+#[test]
+fn bundler_without_checksums_section_expects_no_hashes() {
+    let lockfile = load(&fixture("bundler-nochecksums/Gemfile.lock")).unwrap();
+    assert_eq!(lockfile.packages.len(), 1);
+    assert!(!lockfile.packages[0].integrity_expected);
+}
+
+#[test]
 fn clean_fixtures_have_no_findings() {
     for rel in [
         "npm/clean/package-lock.json",
@@ -182,6 +204,7 @@ fn clean_fixtures_have_no_findings() {
         "poetry/clean/poetry.lock",
         "yarn/clean/yarn.lock",
         "mix/clean/mix.lock",
+        "bundler/clean/Gemfile.lock",
     ] {
         assert_eq!(findings(rel), Vec::new(), "{rel}");
     }
@@ -208,6 +231,8 @@ fn parsed_counts_and_lines() {
     assert_eq!(yarn.packages.len(), 7);
     assert_eq!(yarn.packages[0].name, "@babel/code-frame");
     assert_eq!(yarn.packages[0].line, 5);
+    let gems = load(&fixture("bundler/bad/Gemfile.lock")).unwrap();
+    assert_eq!(gems.packages.len(), 7); // widget, short, nokogiri, racc, rake, internal, myapp
     let mix = load(&fixture("mix/bad/mix.lock")).unwrap();
     assert_eq!(mix.packages.len(), 6);
 }
