@@ -2,7 +2,6 @@
 name = "lock-file-guard"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
 description = "Cross-ecosystem lockfile provenance and pinning checker with SARIF output"
 license = "Apache-2.0"
 repository = "https://github.com/TM-59/lock-file-guard"
