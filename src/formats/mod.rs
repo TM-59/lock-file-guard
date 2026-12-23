@@ -4,10 +4,14 @@ use std::path::Path;
 
 use crate::model::Lockfile;
 
+pub mod bundler;
 pub mod cargo;
 pub mod julia;
+pub mod mix;
 pub mod npm;
+pub mod poetry;
 pub mod uv;
+pub mod yarn;
 
 /// A lockfile format this tool understands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,6 +20,10 @@ pub enum Format {
     Cargo,
     Uv,
     Julia,
+    Poetry,
+    Yarn,
+    Mix,
+    Bundler,
 }
 
 impl Format {
@@ -27,6 +35,10 @@ impl Format {
             "Cargo.lock" => Some(Format::Cargo),
             "uv.lock" => Some(Format::Uv),
             "Manifest.toml" | "JuliaManifest.toml" => Some(Format::Julia),
+            "poetry.lock" => Some(Format::Poetry),
+            "yarn.lock" => Some(Format::Yarn),
+            "mix.lock" => Some(Format::Mix),
+            "Gemfile.lock" | "gems.locked" => Some(Format::Bundler),
             _ if (name.starts_with("Manifest-v") || name.starts_with("JuliaManifest-v"))
                 && name.ends_with(".toml") =>
             {
@@ -43,6 +55,10 @@ impl Format {
             Format::Cargo => cargo::parse(text)?,
             Format::Uv => uv::parse(text)?,
             Format::Julia => julia::parse(text)?,
+            Format::Poetry => poetry::parse(text)?,
+            Format::Yarn => yarn::parse(text)?,
+            Format::Mix => mix::parse(text)?,
+            Format::Bundler => bundler::parse(text)?,
         };
         Ok(Lockfile {
             path: path.to_path_buf(),
@@ -57,6 +73,10 @@ impl Format {
             Format::Cargo => "cargo",
             Format::Uv => "pypi",
             Format::Julia => "julia",
+            Format::Poetry => "pypi",
+            Format::Yarn => "npm",
+            Format::Mix => "hex",
+            Format::Bundler => "rubygems",
         }
     }
 }
@@ -85,6 +105,16 @@ mod tests {
         assert_eq!(
             Format::detect(Path::new("Manifest-v1.11.toml")),
             Some(Format::Julia)
+        );
+        assert_eq!(
+            Format::detect(Path::new("poetry.lock")),
+            Some(Format::Poetry)
+        );
+        assert_eq!(Format::detect(Path::new("yarn.lock")), Some(Format::Yarn));
+        assert_eq!(Format::detect(Path::new("mix.lock")), Some(Format::Mix));
+        assert_eq!(
+            Format::detect(Path::new("Gemfile.lock")),
+            Some(Format::Bundler)
         );
         assert_eq!(Format::detect(Path::new("Cargo.toml")), None);
     }

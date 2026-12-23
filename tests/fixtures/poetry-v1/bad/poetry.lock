@@ -1,0 +1,26 @@
+[[package]]
+name = "Typing_Extensions"
+version = "4.0.0"
+description = ""
+category = "main"
+optional = false
+python-versions = ">=3.6"
+
+[[package]]
+name = "missing"
+version = "1.0.0"
+description = ""
+category = "main"
+optional = false
+python-versions = "*"
+
+[metadata]
+lock-version = "1.1"
+python-versions = "^3.8"
+content-hash = "9999999999999999999999999999999999999999999999999999999999999999"
+
+[metadata.files]
+typing-extensions = [
+    {file = "typing_extensions-4.0.0-py3-none-any.whl", hash = "sha256:1111111111111111111111111111111111111111111111111111111111111111"},
+]
+missing = []

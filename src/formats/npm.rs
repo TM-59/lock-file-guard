@@ -83,7 +83,7 @@ fn looks_like_spec(v: &str) -> bool {
     v.contains(':') || v.contains('/')
 }
 
-fn classify(resolved: Option<&str>) -> Source {
+pub(crate) fn classify(resolved: Option<&str>) -> Source {
     let Some(r) = resolved else {
         return Source::Registry { url: None };
     };
@@ -98,6 +98,16 @@ fn classify(resolved: Option<&str>) -> Source {
     if is_git {
         let (url, commit) = split_fragment(r);
         return Source::Git { url, commit };
+    }
+    if let Some((repo, git_ref)) = r
+        .strip_prefix("https://codeload.github.com/")
+        .and_then(|rest| rest.split_once("/tar.gz/"))
+    {
+        // GitHub tarball of a git ref, as written by Yarn classic for `github:` dependencies.
+        return Source::Git {
+            url: format!("https://github.com/{repo}"),
+            commit: Some(git_ref.to_string()),
+        };
     }
     if (r.starts_with("https://") || r.starts_with("http://")) && r.contains("/-/") {
         // Registry tarball layout: <registry>/<name>/-/<name>-<version>.tgz
@@ -131,6 +141,13 @@ mod tests {
             classify(Some("https://example.com/x.tgz")),
             Source::Url {
                 url: "https://example.com/x.tgz".into()
+            }
+        );
+        assert_eq!(
+            classify(Some("https://codeload.github.com/o/r/tar.gz/main")),
+            Source::Git {
+                url: "https://github.com/o/r".into(),
+                commit: Some("main".into())
             }
         );
         assert_eq!(classify(Some("file:../x")), Source::Local);

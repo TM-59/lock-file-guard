@@ -113,6 +113,86 @@ fn julia_v1_bad() {
 }
 
 #[test]
+fn poetry_bad() {
+    assert_eq!(
+        findings("poetry/bad/poetry.lock"),
+        expect(&[
+            ("LFG003", "nohash@1.0.0"),
+            ("LFG001", "gitpkg@0.3.0"),
+            ("LFG004", "gitpkg@0.3.0"),
+            ("LFG001", "private@2.0.0"),
+            ("LFG002", "private@2.0.0"),
+        ])
+    );
+}
+
+#[test]
+fn poetry_v1_reads_metadata_files_with_normalized_names() {
+    assert_eq!(
+        findings("poetry-v1/bad/poetry.lock"),
+        expect(&[("LFG003", "missing@1.0.0")])
+    );
+}
+
+#[test]
+fn yarn_bad() {
+    assert_eq!(
+        findings("yarn/bad/yarn.lock"),
+        expect(&[
+            ("LFG003", "nohash@2.0.0"),
+            ("LFG001", "gitdep@1.0.0"),
+            ("LFG004", "gitdep@1.0.0"),
+            ("LFG001", "pinned@1.0.0"),
+            ("LFG001", "plain@1.0.0"),
+            ("LFG002", "plain@1.0.0"),
+        ])
+    );
+}
+
+#[test]
+fn yarn_berry_is_rejected_with_a_clear_error() {
+    let err = load(&fixture("yarn-berry/yarn.lock")).unwrap_err();
+    assert!(err.contains("Berry"), "{err}");
+}
+
+#[test]
+fn mix_bad() {
+    assert_eq!(
+        findings("mix/bad/mix.lock"),
+        expect(&[
+            ("LFG003", "nohash@1.0.0"),
+            ("LFG001", "private@0.2.0"),
+            ("LFG001", "phoenix"),
+            ("LFG001", "shorty"),
+            ("LFG002", "shorty"),
+            ("LFG004", "shorty"),
+        ])
+    );
+}
+
+#[test]
+fn bundler_bad() {
+    assert_eq!(
+        findings("bundler/bad/Gemfile.lock"),
+        expect(&[
+            ("LFG001", "widget@0.5.0"),
+            ("LFG001", "short@0.1.0"),
+            ("LFG004", "short@0.1.0"),
+            ("LFG003", "racc@1.7.3"),
+            ("LFG001", "internal@2.0.0"),
+            ("LFG002", "internal@2.0.0"),
+        ])
+    );
+}
+
+#[test]
+fn bundler_without_checksums_section_expects_no_hashes() {
+    let lockfile = load(&fixture("bundler-nochecksums/Gemfile.lock")).unwrap();
+    assert_eq!(lockfile.packages.len(), 1);
+    assert!(!lockfile.packages[0].integrity_expected);
+}
+
+#[test]
 fn clean_fixtures_have_no_findings() {
     for rel in [
         "npm/clean/package-lock.json",
@@ -121,6 +201,10 @@ fn clean_fixtures_have_no_findings() {
         "uv/clean/uv.lock",
         "julia/clean/Manifest.toml",
         "julia-v1/clean/Manifest.toml",
+        "poetry/clean/poetry.lock",
+        "yarn/clean/yarn.lock",
+        "mix/clean/mix.lock",
+        "bundler/clean/Gemfile.lock",
     ] {
         assert_eq!(findings(rel), Vec::new(), "{rel}");
     }
@@ -143,6 +227,14 @@ fn parsed_counts_and_lines() {
     assert_eq!(cargo.packages.len(), 7);
     let julia = load(&fixture("julia/bad/Manifest.toml")).unwrap();
     assert_eq!(julia.packages.len(), 5);
+    let yarn = load(&fixture("yarn/bad/yarn.lock")).unwrap();
+    assert_eq!(yarn.packages.len(), 7);
+    assert_eq!(yarn.packages[0].name, "@babel/code-frame");
+    assert_eq!(yarn.packages[0].line, 5);
+    let gems = load(&fixture("bundler/bad/Gemfile.lock")).unwrap();
+    assert_eq!(gems.packages.len(), 7); // widget, short, nokogiri, racc, rake, internal, myapp
+    let mix = load(&fixture("mix/bad/mix.lock")).unwrap();
+    assert_eq!(mix.packages.len(), 6);
 }
 
 #[test]
