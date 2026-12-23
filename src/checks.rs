@@ -83,13 +83,14 @@ pub const RULES: [&Rule; 5] = [
 ];
 
 /// Default allowed source prefixes: the public registries of each supported ecosystem.
-pub const DEFAULT_ALLOWED_SOURCES: [&str; 6] = [
+pub const DEFAULT_ALLOWED_SOURCES: [&str; 7] = [
     "https://registry.npmjs.org/",
     "https://registry.yarnpkg.com/",
     "https://index.crates.io/",
     "https://github.com/rust-lang/crates.io-index",
     "https://pypi.org/simple",
     "https://files.pythonhosted.org/",
+    "https://repo.hex.pm/",
 ];
 
 #[derive(Debug, Clone)]

@@ -6,6 +6,7 @@ use crate::model::Lockfile;
 
 pub mod cargo;
 pub mod julia;
+pub mod mix;
 pub mod npm;
 pub mod poetry;
 pub mod uv;
@@ -20,6 +21,7 @@ pub enum Format {
     Julia,
     Poetry,
     Yarn,
+    Mix,
 }
 
 impl Format {
@@ -33,6 +35,7 @@ impl Format {
             "Manifest.toml" | "JuliaManifest.toml" => Some(Format::Julia),
             "poetry.lock" => Some(Format::Poetry),
             "yarn.lock" => Some(Format::Yarn),
+            "mix.lock" => Some(Format::Mix),
             _ if (name.starts_with("Manifest-v") || name.starts_with("JuliaManifest-v"))
                 && name.ends_with(".toml") =>
             {
@@ -51,6 +54,7 @@ impl Format {
             Format::Julia => julia::parse(text)?,
             Format::Poetry => poetry::parse(text)?,
             Format::Yarn => yarn::parse(text)?,
+            Format::Mix => mix::parse(text)?,
         };
         Ok(Lockfile {
             path: path.to_path_buf(),
@@ -67,6 +71,7 @@ impl Format {
             Format::Julia => "julia",
             Format::Poetry => "pypi",
             Format::Yarn => "npm",
+            Format::Mix => "hex",
         }
     }
 }
@@ -101,6 +106,7 @@ mod tests {
             Some(Format::Poetry)
         );
         assert_eq!(Format::detect(Path::new("yarn.lock")), Some(Format::Yarn));
+        assert_eq!(Format::detect(Path::new("mix.lock")), Some(Format::Mix));
         assert_eq!(Format::detect(Path::new("Cargo.toml")), None);
     }
 
