@@ -4,6 +4,7 @@ use std::path::Path;
 
 use crate::model::Lockfile;
 
+pub mod bundler;
 pub mod cargo;
 pub mod julia;
 pub mod mix;
@@ -22,6 +23,7 @@ pub enum Format {
     Poetry,
     Yarn,
     Mix,
+    Bundler,
 }
 
 impl Format {
@@ -36,6 +38,7 @@ impl Format {
             "poetry.lock" => Some(Format::Poetry),
             "yarn.lock" => Some(Format::Yarn),
             "mix.lock" => Some(Format::Mix),
+            "Gemfile.lock" | "gems.locked" => Some(Format::Bundler),
             _ if (name.starts_with("Manifest-v") || name.starts_with("JuliaManifest-v"))
                 && name.ends_with(".toml") =>
             {
@@ -55,6 +58,7 @@ impl Format {
             Format::Poetry => poetry::parse(text)?,
             Format::Yarn => yarn::parse(text)?,
             Format::Mix => mix::parse(text)?,
+            Format::Bundler => bundler::parse(text)?,
         };
         Ok(Lockfile {
             path: path.to_path_buf(),
@@ -72,6 +76,7 @@ impl Format {
             Format::Poetry => "pypi",
             Format::Yarn => "npm",
             Format::Mix => "hex",
+            Format::Bundler => "rubygems",
         }
     }
 }
@@ -107,6 +112,10 @@ mod tests {
         );
         assert_eq!(Format::detect(Path::new("yarn.lock")), Some(Format::Yarn));
         assert_eq!(Format::detect(Path::new("mix.lock")), Some(Format::Mix));
+        assert_eq!(
+            Format::detect(Path::new("Gemfile.lock")),
+            Some(Format::Bundler)
+        );
         assert_eq!(Format::detect(Path::new("Cargo.toml")), None);
     }
 
