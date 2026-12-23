@@ -8,6 +8,7 @@
 - A new format or rule needs fixtures under `tests/fixtures/` with both clean and problem entries, and a
   test in `tests/fixtures.rs` that asserts the exact set of findings.
 - `tests/fixtures/**` lockfiles are test inputs, not real projects: Dependabot does not update them.
-- Releases: push a `v*` tag; `.github/workflows/release.yml` builds and attaches the binaries.
+- Releases: bump `version` in `Cargo.toml`, then push the matching `v*` tag; `.github/workflows/release.yml`
+  checks the tag against the version (`scripts/check-tag-version.sh`), then builds and attaches the binaries.
   The crate is not published to crates.io.
 - Public repository: commit messages and PR descriptions carry no AI attribution lines.
