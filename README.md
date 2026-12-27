@@ -94,8 +94,8 @@ when scanning a directory.
 ### GitHub code scanning
 
 Save this file as `.github/workflows/lockfile-scan.yml`. It downloads one released binary, checks it against
-the published checksum, scans every lockfile of the repository and shows the findings on the pull request
-and under Security → Code scanning. The job itself passes; the findings are the result.
+the published checksum, scans every lockfile of the repository and uploads the findings to code scanning
+(Security → Code scanning, filter `pr:<number>`). The job itself passes; the findings are the result.
 
 ```yaml
 name: lockfile scan
@@ -147,6 +147,7 @@ jobs:
 `security-events: write` is what `upload-sarif` needs; nothing else here can write. Remove the `paths` you
 do not use, and take the newest version from the
 [releases page](https://github.com/TM-59/lock-file-guard/releases) in both places where `v0.1.0` appears.
+Version 0.1.0 does not read `pnpm-lock.yaml` yet.
 
 ### A pull request check without code scanning
 
