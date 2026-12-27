@@ -9,6 +9,7 @@ pub mod cargo;
 pub mod julia;
 pub mod mix;
 pub mod npm;
+pub mod pnpm;
 pub mod poetry;
 pub mod uv;
 pub mod yarn;
@@ -22,6 +23,7 @@ pub enum Format {
     Julia,
     Poetry,
     Yarn,
+    Pnpm,
     Mix,
     Bundler,
 }
@@ -37,6 +39,7 @@ impl Format {
             "Manifest.toml" | "JuliaManifest.toml" => Some(Format::Julia),
             "poetry.lock" => Some(Format::Poetry),
             "yarn.lock" => Some(Format::Yarn),
+            "pnpm-lock.yaml" => Some(Format::Pnpm),
             "mix.lock" => Some(Format::Mix),
             "Gemfile.lock" | "gems.locked" => Some(Format::Bundler),
             _ if (name.starts_with("Manifest-v") || name.starts_with("JuliaManifest-v"))
@@ -57,6 +60,7 @@ impl Format {
             Format::Julia => julia::parse(text)?,
             Format::Poetry => poetry::parse(text)?,
             Format::Yarn => yarn::parse(text)?,
+            Format::Pnpm => pnpm::parse(text)?,
             Format::Mix => mix::parse(text)?,
             Format::Bundler => bundler::parse(text)?,
         };
@@ -75,6 +79,7 @@ impl Format {
             Format::Julia => "julia",
             Format::Poetry => "pypi",
             Format::Yarn => "npm",
+            Format::Pnpm => "npm",
             Format::Mix => "hex",
             Format::Bundler => "rubygems",
         }
@@ -111,6 +116,10 @@ mod tests {
             Some(Format::Poetry)
         );
         assert_eq!(Format::detect(Path::new("yarn.lock")), Some(Format::Yarn));
+        assert_eq!(
+            Format::detect(Path::new("pnpm-lock.yaml")),
+            Some(Format::Pnpm)
+        );
         assert_eq!(Format::detect(Path::new("mix.lock")), Some(Format::Mix));
         assert_eq!(
             Format::detect(Path::new("Gemfile.lock")),
