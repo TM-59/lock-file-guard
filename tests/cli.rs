@@ -99,6 +99,13 @@ fn unsupported_file_is_a_usage_error() {
 }
 
 #[test]
+fn unknown_pnpm_lockfile_version_is_a_parse_error() {
+    let out = run(&["pnpm-future"]);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("lockfileVersion 99.0"));
+}
+
+#[test]
 fn output_file_is_written() {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR"));
     let path = dir.join("report.sarif");

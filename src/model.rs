@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 /// Where a locked package is fetched from.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Source {
     /// A package registry. `url` is the registry or download URL when the lockfile records it;
     /// `None` means the ecosystem's default registry is implied.
@@ -17,7 +17,7 @@ pub enum Source {
 }
 
 /// One locked package.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Package {
     pub name: String,
     pub version: Option<String>,
