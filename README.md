@@ -16,7 +16,7 @@ lockfile diffs are rarely reviewed line by line. `lock-file-guard` reads the loc
 | `LFG002` insecure-transport | error | Dependency fetched over `http://` or `git://` |
 | `LFG003` missing-integrity | error | No integrity hash / checksum recorded for a downloaded artifact |
 | `LFG004` unpinned-git | error | Git dependency not pinned to a full commit hash (branch, tag or short hash) |
-| `LFG005` install-script | note | Package runs a script at install time (npm `hasInstallScript`) |
+| `LFG005` install-script | note | Package runs a script at install time (npm `hasInstallScript`, pnpm 6.x `requiresBuild`) |
 
 It never executes code from, or makes network requests based on, the files it reads.
 
@@ -30,10 +30,11 @@ It never executes code from, or makes network requests based on, the files it re
 | Julia | `Manifest.toml`, `JuliaManifest.toml`, `Manifest-v*.toml` (manifest format 1.0 and 2.0) |
 | Python (Poetry) | `poetry.lock` (lock format 1.x and 2.x) |
 | Yarn classic | `yarn.lock` (v1 format; Yarn 2+ "Berry" lockfiles are reported as unsupported) |
+| pnpm | `pnpm-lock.yaml` (lockfile versions 6.x and 9.x, written by pnpm 8 and later) |
 | Elixir | `mix.lock` |
 | Ruby | `Gemfile.lock`, `gems.locked` |
 
-pnpm and Go lockfiles are planned.
+Go lockfiles are planned.
 
 ## How it differs from existing tools
 
@@ -103,6 +104,10 @@ when scanning a directory.
 
 - Lockfile content is trusted to describe what will be installed; the tool does not download
   artifacts to verify hashes.
+- pnpm lockfile version 9.x no longer records whether a package runs an install script, so `LFG005`
+  applies to version 6.x only.
+- pnpm records a registry URL only for a registry with an unusual tarball layout; a package from
+  another registry configured in `.npmrc` looks like one from the default registry.
 - A Julia registry package is recognised by its `git-tree-sha1`; the registry it came from is not
   recorded in the manifest, so `LFG001` cannot be applied to it.
 - Hex packages from a repository other than `hexpm` are reported as `hex+<repo>`; allow them with
