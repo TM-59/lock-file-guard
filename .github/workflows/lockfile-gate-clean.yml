@@ -1,0 +1,39 @@
+name: lockfile gate (clean)
+
+on:
+  pull_request:
+    paths:
+      - "**/package-lock.json"
+      - "**/npm-shrinkwrap.json"
+      - "**/yarn.lock"
+      - "**/Cargo.lock"
+      - "**/uv.lock"
+      - "**/poetry.lock"
+      - "**/mix.lock"
+      - "**/Gemfile.lock"
+      - "**/gems.locked"
+      - "**/*Manifest*.toml"
+      - ".github/workflows/lockfile-gate-clean.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARCHIVE: lock-file-guard-v0.1.0-x86_64-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install lock-file-guard
+        working-directory: ${{ runner.temp }}
+        run: |
+          url="https://github.com/TM-59/lock-file-guard/releases/download/v0.1.0/$ARCHIVE.tar.gz"
+          curl -fsSL --retry 3 -O "$url" -O "$url.sha256"
+          sha256sum -c "$ARCHIVE.tar.gz.sha256"
+          tar xzf "$ARCHIVE.tar.gz"
+          echo "$PWD/$ARCHIVE" >> "$GITHUB_PATH"
+      - run: lock-file-guard --fail-on error tests/fixtures/npm/clean
