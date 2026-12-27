@@ -156,6 +156,52 @@ fn yarn_berry_is_rejected_with_a_clear_error() {
 }
 
 #[test]
+fn pnpm_v9_bad() {
+    assert_eq!(
+        findings("pnpm/bad/pnpm-lock.yaml"),
+        expect(&[
+            ("LFG003", "nohash@1.0.0"),
+            ("LFG001", "mirror@1.0.0"),
+            ("LFG001", "tarball@1.0.0"),
+            ("LFG003", "tarball@1.0.0"),
+            ("LFG001", "plain@1.0.0"),
+            ("LFG002", "plain@1.0.0"),
+            ("LFG001", "hosted@1.0.0"),
+            ("LFG001", "branch@1.0.0"),
+            ("LFG004", "branch@1.0.0"),
+            ("LFG001", "gitdep@1.0.0"),
+            ("LFG001", "shorty@1.0.0"),
+            ("LFG002", "shorty@1.0.0"),
+            ("LFG004", "shorty@1.0.0"),
+            ("LFG005", "scripted@2.0.0"),
+        ])
+    );
+}
+
+#[test]
+fn pnpm_v6_bad() {
+    assert_eq!(
+        findings("pnpm-v6/bad/pnpm-lock.yaml"),
+        expect(&[
+            ("LFG003", "@scope/peers@1.0.0"), // once, although two peer combinations are locked
+            ("LFG005", "scripted@2.0.0"),
+            ("LFG001", "plain@1.0.0"),
+            ("LFG002", "plain@1.0.0"),
+            ("LFG001", "shorty@0.1.0"),
+            ("LFG004", "shorty@0.1.0"),
+            ("LFG001", "hosted@1.0.0"),
+        ])
+    );
+}
+
+#[test]
+fn pnpm_unknown_version_is_rejected() {
+    let err = load(&fixture("pnpm-future/pnpm-lock.yaml")).unwrap_err();
+    assert!(err.contains("99.0"), "{err}");
+    assert!(err.contains("not supported"), "{err}");
+}
+
+#[test]
 fn mix_bad() {
     assert_eq!(
         findings("mix/bad/mix.lock"),
@@ -203,6 +249,8 @@ fn clean_fixtures_have_no_findings() {
         "julia-v1/clean/Manifest.toml",
         "poetry/clean/poetry.lock",
         "yarn/clean/yarn.lock",
+        "pnpm/clean/pnpm-lock.yaml",
+        "pnpm-v6/clean/pnpm-lock.yaml",
         "mix/clean/mix.lock",
         "bundler/clean/Gemfile.lock",
     ] {
@@ -231,6 +279,12 @@ fn parsed_counts_and_lines() {
     assert_eq!(yarn.packages.len(), 7);
     assert_eq!(yarn.packages[0].name, "@babel/code-frame");
     assert_eq!(yarn.packages[0].line, 5);
+    let pnpm = load(&fixture("pnpm/bad/pnpm-lock.yaml")).unwrap();
+    assert_eq!(pnpm.packages.len(), 11);
+    let nohash = pnpm.packages.iter().find(|p| p.name == "nohash").unwrap();
+    assert_eq!(nohash.line, 26);
+    let pnpm_v6 = load(&fixture("pnpm-v6/bad/pnpm-lock.yaml")).unwrap();
+    assert_eq!(pnpm_v6.packages.len(), 6);
     let gems = load(&fixture("bundler/bad/Gemfile.lock")).unwrap();
     assert_eq!(gems.packages.len(), 7); // widget, short, nokogiri, racc, rake, internal, myapp
     let mix = load(&fixture("mix/bad/mix.lock")).unwrap();

@@ -1,0 +1,51 @@
+lockfileVersion: '6.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+dependencies:
+  '@scope/peers':
+    specifier: ^1.0.0
+    version: 1.0.0(react@18.3.1)
+  linked:
+    specifier: link:./packages/linked
+    version: link:packages/linked
+
+packages:
+
+  /@scope/peers@1.0.0(react@17.0.2):
+    resolution: {}
+    dev: false
+
+  /@scope/peers@1.0.0(react@18.3.1):
+    resolution: {}
+    dev: false
+
+  /scripted@2.0.0:
+    resolution: {integrity: sha512-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa==}
+    requiresBuild: true
+    dev: false
+
+  '@downloads.example.com/plain.tgz':
+    resolution: {integrity: sha512-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb==, tarball: http://downloads.example.com/plain.tgz}
+    name: plain
+    version: 1.0.0
+    dev: false
+
+  file:packages/copied:
+    resolution: {directory: packages/copied, type: directory}
+    name: copied
+    dev: false
+
+  git.example.com/acme/shorty/0123456:
+    resolution: {commit: '0123456', repo: https://git.example.com/acme/shorty.git, type: git}
+    name: shorty
+    version: 0.1.0
+    dev: false
+
+  github.com/acme/hosted/0123456789abcdef0123456789abcdef01234567:
+    resolution: {tarball: https://codeload.github.com/acme/hosted/tar.gz/0123456789abcdef0123456789abcdef01234567}
+    name: hosted
+    version: 1.0.0
+    dev: false
