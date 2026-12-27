@@ -1,0 +1,69 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@scope/ok':
+        specifier: ^1.0.0
+        version: 1.0.0(peer@2.0.0)
+      workspace:
+        specifier: link:../workspace
+        version: link:../workspace
+
+packages:
+
+  '@scope/ok@1.0.0':
+    resolution: {integrity: sha512-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      peer: ^2.0.0
+
+  nohash@1.0.0:
+    resolution: {}
+
+  mirror@1.0.0:
+    resolution: {integrity: sha512-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb==, tarball: https://npm.example.com/mirror/-/mirror-1.0.0.tgz}
+
+  tarball@https://downloads.example.com/tarball.tgz:
+    resolution: {tarball: https://downloads.example.com/tarball.tgz}
+    version: 1.0.0
+
+  plain@http://downloads.example.com/plain.tgz:
+    resolution: {integrity: sha512-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc==, tarball: http://downloads.example.com/plain.tgz}
+    version: 1.0.0
+
+  hosted@https://codeload.github.com/acme/hosted/tar.gz/0123456789abcdef0123456789abcdef01234567:
+    resolution: {tarball: https://codeload.github.com/acme/hosted/tar.gz/0123456789abcdef0123456789abcdef01234567}
+    version: 1.0.0
+
+  branch@https://codeload.github.com/acme/branch/tar.gz/main:
+    resolution: {tarball: https://codeload.github.com/acme/branch/tar.gz/main}
+    version: 1.0.0
+
+  gitdep@git+https://git.example.com/acme/gitdep.git#0123456789abcdef0123456789abcdef01234567:
+    resolution: {commit: 0123456789abcdef0123456789abcdef01234567, repo: https://git.example.com/acme/gitdep.git, type: git}
+    version: 1.0.0
+
+  shorty@git://git.example.com/acme/shorty.git#0123456:
+    resolution: {commit: '0123456', repo: git://git.example.com/acme/shorty.git, type: git}
+    version: 1.0.0
+
+  scripted@2.0.0:
+    resolution: {integrity: sha512-dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd==}
+    requiresBuild: true
+
+  copied@file:packages/copied:
+    resolution: {directory: packages/copied, type: directory}
+
+snapshots:
+
+  '@scope/ok@1.0.0(peer@2.0.0)': {}
+
+  nohash@1.0.0: {}
+
+  scripted@2.0.0: {}
