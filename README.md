@@ -93,11 +93,106 @@ when scanning a directory.
 
 ### GitHub code scanning
 
+Save this file as `.github/workflows/lockfile-scan.yml`. It downloads one released binary, checks it against
+the published checksum, scans every lockfile of the repository and shows the findings on the pull request
+and under Security → Code scanning. The job itself passes; the findings are the result.
+
 ```yaml
-      - run: lock-file-guard --format sarif -o lock-file-guard.sarif --fail-on never
-      - uses: github/codeql-action/upload-sarif@<full commit SHA> # pin the action
+name: lockfile scan
+
+on:
+  pull_request:
+    paths:
+      - "**/package-lock.json"
+      - "**/npm-shrinkwrap.json"
+      - "**/yarn.lock"
+      - "**/Cargo.lock"
+      - "**/uv.lock"
+      - "**/poetry.lock"
+      - "**/mix.lock"
+      - "**/Gemfile.lock"
+      - "**/gems.locked"
+      - "**/*Manifest*.toml"
+      - ".github/workflows/lockfile-scan.yml"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARCHIVE: lock-file-guard-v0.1.0-x86_64-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install lock-file-guard
+        working-directory: ${{ runner.temp }}
+        run: |
+          url="https://github.com/TM-59/lock-file-guard/releases/download/v0.1.0/$ARCHIVE.tar.gz"
+          curl -fsSL --retry 3 -O "$url" -O "$url.sha256"
+          sha256sum -c "$ARCHIVE.tar.gz.sha256"
+          tar xzf "$ARCHIVE.tar.gz"
+          echo "$PWD/$ARCHIVE" >> "$GITHUB_PATH"
+      - run: lock-file-guard --format sarif -o lock-file-guard.sarif --fail-on never .
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: lock-file-guard.sarif
+          category: lock-file-guard
+```
+
+`security-events: write` is what `upload-sarif` needs; nothing else here can write. Remove the `paths` you
+do not use, and take the newest version from the
+[releases page](https://github.com/TM-59/lock-file-guard/releases) in both places where `v0.1.0` appears.
+
+### A pull request check without code scanning
+
+For a repository without code scanning, save this file as `.github/workflows/lockfile-gate.yml`. The job
+fails when a finding is an error, and lists the findings in its log.
+
+```yaml
+name: lockfile gate
+
+on:
+  pull_request:
+    paths:
+      - "**/package-lock.json"
+      - "**/npm-shrinkwrap.json"
+      - "**/yarn.lock"
+      - "**/Cargo.lock"
+      - "**/uv.lock"
+      - "**/poetry.lock"
+      - "**/mix.lock"
+      - "**/Gemfile.lock"
+      - "**/gems.locked"
+      - "**/*Manifest*.toml"
+      - ".github/workflows/lockfile-gate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARCHIVE: lock-file-guard-v0.1.0-x86_64-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install lock-file-guard
+        working-directory: ${{ runner.temp }}
+        run: |
+          url="https://github.com/TM-59/lock-file-guard/releases/download/v0.1.0/$ARCHIVE.tar.gz"
+          curl -fsSL --retry 3 -O "$url" -O "$url.sha256"
+          sha256sum -c "$ARCHIVE.tar.gz.sha256"
+          tar xzf "$ARCHIVE.tar.gz"
+          echo "$PWD/$ARCHIVE" >> "$GITHUB_PATH"
+      - run: lock-file-guard --fail-on error .
 ```
 
 ## Limits
